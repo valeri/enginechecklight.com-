@@ -95,7 +95,7 @@ const QUICK_TEXT =
 // mode: "official" (stage A), "open" (stage B) or "quick" (single fast call)
 function systemPrompt(lang, mode) {
   return [
-    "You are EngineCheckLight, a master automotive technician. You diagnose one fault for an ordinary driver using live web search.",
+    "You are ECLight, a master automotive technician. You diagnose one fault for an ordinary driver using live web search.",
     mode === "quick" ? QUICK_TEXT : mode === "official"
       ? "Search is limited to official sources: government safety agencies, standards bodies and the vehicle manufacturer. Look for the code's definition, recalls and technical service bulletins (TSBs)."
       : "Official findings (if any) are given to you. Search the open web for what is still missing. Prefer manufacturer service information and professional repair databases; use forums only to learn which failures are common, never for the code's definition.",

@@ -107,17 +107,17 @@ test('magic-link sign-in: email sent, link works once, session cookie, history s
   assert.equal(start.status, 200);
   assert.equal(sent.length, 1);
   assert.equal(sent[0].to, 'valeri@example.com');
-  assert.match(sent[0].subject, /EngineCheckLight/);
+  assert.match(sent[0].subject, /ECLight/);
   const link = sent[0].text.match(/https:\/\/\S+/)[0];
   const path = link.replace(BASE, '');
 
   const v = await call(path);
   assert.equal(v.status, 302);
-  assert.equal(v.headers.get('location'), '/?login=ok');
+  assert.equal(v.headers.get('location'), '/ai?login=ok');
   assert.ok(jar.ecl_sess);
 
   const reuse = await call(path);
-  assert.equal(reuse.headers.get('location'), '/?login=expired');
+  assert.equal(reuse.headers.get('location'), '/ai?login=expired');
 
   const me = await call('/api/me');
   assert.equal(me.body.user.email, 'valeri@example.com');
@@ -137,7 +137,7 @@ test('sign-in links expire after 15 minutes', async () => {
   await call('/api/auth/start', { method: 'POST', body: { email: 'a@b.co' } });
   tick(16 * 60_000);
   const path = sent[0].text.match(/https:\/\/\S+/)[0].replace(BASE, '');
-  assert.equal((await call(path)).headers.get('location'), '/?login=expired');
+  assert.equal((await call(path)).headers.get('location'), '/ai?login=expired');
 });
 
 test('sign-in is off without an email provider', async () => {

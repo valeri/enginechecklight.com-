@@ -1,17 +1,17 @@
 // Sign-in emails through Resend (https://resend.com). Needs RESEND_API_KEY and a verified sender
-// domain (EMAIL_FROM, e.g. "EngineCheckLight <login@enginechecklight.com>").
+// domain (EMAIL_FROM, e.g. "ECLight <login@enginechecklight.com>").
 
 const COPY = {
   en: {
-    subject: 'Your EngineCheckLight sign-in link',
-    title: 'Sign in to EngineCheckLight',
+    subject: 'Your ECLight sign-in link',
+    title: 'Sign in to ECLight',
     body: 'Tap the button to sign in. The link works once and expires in 15 minutes.',
     button: 'Sign in',
     ignore: "If you didn't ask for this, you can ignore this email.",
   },
   ka: {
-    subject: 'EngineCheckLight — შესვლის ბმული',
-    title: 'შესვლა EngineCheckLight-ში',
+    subject: 'ECLight — შესვლის ბმული',
+    title: 'შესვლა ECLight-ში',
     body: 'შესასვლელად დააჭირე ღილაკს. ბმული ერთხელ მუშაობს და 15 წუთში იწურება.',
     button: 'შესვლა',
     ignore: 'თუ ეს შენ არ მოგითხოვია, უბრალოდ უგულებელყავი ეს წერილი.',
@@ -25,7 +25,7 @@ export function loginEmail(link, lang = 'en') {
   const html = `<!doctype html><html><body style="margin:0;background:#eef0ef;font-family:Arial,sans-serif;color:#1c2023">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">
 <table role="presentation" width="100%" style="max-width:440px;background:#ffffff;border-radius:14px" cellpadding="0" cellspacing="0"><tr><td style="padding:28px">
-<div style="font-size:22px;font-weight:bold">Engine<span style="color:#d9480f">CheckLight</span></div>
+<div style="font-size:22px;font-weight:bold">EC<span style="color:#d9480f">Light</span></div>
 <h1 style="font-size:20px;margin:20px 0 8px">${esc(t.title)}</h1>
 <p style="font-size:15px;line-height:1.5;margin:0 0 20px">${esc(t.body)}</p>
 <a href="${esc(link)}" style="display:inline-block;background:#d9480f;color:#ffffff;text-decoration:none;font-weight:bold;padding:13px 22px;border-radius:12px">${esc(t.button)}</a>

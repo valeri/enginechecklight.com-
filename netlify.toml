@@ -1,24 +1,9 @@
+# Next.js site (Netlify detects it and runs the Next.js adapter). Response headers: next.config.mjs.
 [build]
-  publish = "public"
-  functions = "netlify/functions"
+  command = "npm run build"
+  publish = ".next"
 
+# Background function for extended research (the API itself is the Next.js route app/api/[...path]).
 [functions]
+  directory = "netlify/functions"
   node_bundler = "esbuild"
-
-[[headers]]
-  for = "/*"
-  [headers.values]
-    X-Content-Type-Options = "nosniff"
-    Referrer-Policy = "strict-origin-when-cross-origin"
-    Permissions-Policy = "geolocation=(), microphone=(), camera=(self)"
-    X-Frame-Options = "DENY"
-
-[[headers]]
-  for = "/sw.js"
-  [headers.values]
-    Cache-Control = "no-cache"
-
-[[headers]]
-  for = "/index.html"
-  [headers.values]
-    Cache-Control = "no-cache"

@@ -1,205 +1,3 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>EngineCheckLight · AI car diagnosis</title>
-<meta name="description" content="Check-engine light on? Enter the error code, a photo, the sound or a description and get the likely cause, whether it is safe to drive, and a fair repair price.">
-<meta name="theme-color" content="#d9480f">
-<link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" href="/icons/favicon-32.png" sizes="32x32">
-<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="CheckLight">
-<meta property="og:title" content="EngineCheckLight">
-<meta property="og:description" content="Your mechanic in your pocket. AI car diagnosis from an error code, photo, sound or description.">
-<meta property="og:image" content="https://enginechecklight.com/icons/icon-512.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Georgian:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
-<style>
-/* One phone-width app column, centred on wider screens; instrument-panel feel — steel neutrals, one warning-light orange. */
-:root {
-  --bg: #eef0ef; --surface: #ffffff; --sunken: #e3e6e5; --fg: #1c2023; --muted: #5d666b; --line: #cfd4d3;
-  --accent: #d9480f; --accent-ink: #ffffff; --accent-soft: #fde7dc;
-  --ok: #2b8a3e; --warn: #e67700; --high: #d9480f; --crit: #c92a2a;
-  /* Inter for Latin; Georgian letters fall through to Noto Sans Georgian. One family everywhere. */
-  --body: "Inter", "Noto Sans Georgian", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --display: var(--body);
-  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
-  --r: 14px;
-}
-@media (prefers-color-scheme: dark) { :root {
-  --bg: #121517; --surface: #1b1f22; --sunken: #23282b; --fg: #e8ecec; --muted: #9aa4a8; --line: #30373b;
-  --accent: #ff7a3d; --accent-ink: #1b0d05; --accent-soft: #3a2116;
-  --ok: #51cf66; --warn: #fcc419; --high: #ff7a3d; --crit: #ff6b6b; color-scheme: dark } }
-
-* { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.6 var(--body); -webkit-font-smoothing: antialiased; }
-.app { max-width: 440px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-top: max(16px, env(safe-area-inset-top, 0px)); padding-bottom: 120px; }
-h1, h2, h3 { font-family: var(--display); letter-spacing: -.01em; text-wrap: balance; margin: 0; line-height: 1.3; }
-button, input, textarea { font: inherit; color: inherit; }
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-
-.topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-block: 8px 20px; }
-.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.brand h1 { font-size: clamp(21px, 6.4vw, 28px); font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.wordmark span { color: var(--accent); }
-.lamp { width: 30px; height: 30px; flex: none; border-radius: 50%; background: var(--accent); display: grid; place-items: center; color: var(--accent-ink); }
-.tools { display: flex; align-items: center; gap: 6px; flex: none; }
-.seg { display: inline-flex; background: var(--sunken); border-radius: 999px; padding: 3px; }
-.seg button { border: 0; background: none; padding: 4px 10px; border-radius: 999px; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--muted); }
-.seg button[aria-pressed="true"] { background: var(--surface); color: var(--fg); }
-.cr { display: inline-flex; align-items: center; gap: 5px; height: 34px; padding: 0 12px 0 10px; border-radius: 999px; border: 2px solid var(--accent); background: var(--accent-soft); color: var(--fg); font-weight: 800; font-size: 14px; cursor: pointer; white-space: nowrap; }
-.cr svg { color: var(--accent); }
-.cr .plus { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-size: 14px; line-height: 1; margin-left: 2px; }
-.cr.low { animation: crpulse 1.6s ease-in-out 3; }
-@keyframes crpulse { 50% { transform: scale(1.06); } }
-@media (prefers-reduced-motion: reduce) { .cr.low { animation: none; } }
-.credit-card { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; border: 2px solid var(--accent); background: var(--accent-soft); }
-.credit-card .primary { width: auto; padding: 12px 18px; }
-.cost-line { display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
-.packs { display: grid; gap: 12px; }
-.pack { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: var(--r); padding: 16px; }
-.pack.pop { border: 2px solid var(--accent); padding: 15px; }
-.pack .n { font-size: 22px; font-weight: 800; }
-.pack .n small { font-size: 14px; font-weight: 600; color: var(--muted); margin-left: 4px; }
-.pack .per { grid-column: 1; font-size: 13px; color: var(--muted); }
-.pack .p { grid-row: 1; grid-column: 2; font-size: 20px; font-weight: 800; text-align: right; }
-.pack .primary { grid-column: 1 / -1; margin-top: 8px; padding: 13px; }
-.pack .primary:disabled { opacity: .55; cursor: default; }
-.pack .badge { position: absolute; top: -10px; left: 14px; font-size: 11px; font-weight: 800; letter-spacing: .04em; background: var(--accent); color: var(--accent-ink); border-radius: 999px; padding: 2px 10px; }
-.acct { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); display: grid; place-items: center; cursor: pointer; color: var(--muted); padding: 0; }
-.acct.on { border-color: var(--accent); color: var(--accent); font-weight: 700; font-size: 14px; }
-.back { border: 0; background: none; cursor: pointer; padding: 6px 0; color: var(--muted); font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
-
-.tag { color: var(--muted); margin: -12px 0 24px; }
-.label { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.stack { display: flex; flex-direction: column; gap: 12px; }
-.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; }
-.hist { display: grid; grid-template-columns: 14px 1fr; gap: 4px 12px; text-align: left; width: 100%; cursor: pointer; }
-.hist:hover { border-color: var(--accent); }
-.dot { width: 12px; height: 12px; border-radius: 50%; margin-top: 5px; }
-.hist .t { font-weight: 600; min-width: 0; }
-.hist .s { grid-column: 2; color: var(--muted); font-size: 13px; }
-.example { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; background: var(--sunken); color: var(--muted); border-radius: 4px; padding: 1px 6px; margin-left: 6px; }
-.empty { text-align: center; padding: 28px 16px; }
-.empty h2 { font-size: 21px; margin: 12px 0 6px; }
-
-.fab { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); border: 0; background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 16px; padding: 15px 26px; border-radius: 999px; cursor: pointer; box-shadow: 0 8px 24px rgb(0 0 0 / .18); display: inline-flex; gap: 8px; align-items: center; white-space: nowrap; }
-
-.row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.row.yr { grid-template-columns: 96px 1fr; }
-.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.field label { font-size: 13px; color: var(--muted); font-weight: 500; }
-.field input, .field textarea { width: 100%; border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 11px 12px; font-size: 16px; }
-.field textarea { resize: vertical; min-height: 80px; }
-.code-in { font-family: var(--mono); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; font-size: 18px !important; }
-
-.sec-h { display: flex; align-items: center; gap: 8px; font-weight: 600; margin-bottom: 10px; }
-.sec-h svg { color: var(--accent); }
-.anatomy { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
-.anatomy span { font-family: var(--mono); font-size: 12px; background: var(--sunken); border-radius: 6px; padding: 3px 7px; }
-.anatomy b { color: var(--accent); }
-.hint { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
-
-.chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 5px 12px; cursor: pointer; font-size: 14px; }
-.chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--fg); font-weight: 600; }
-
-.btn-o { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 9px 14px; cursor: pointer; font-weight: 600; display: inline-flex; gap: 6px; align-items: center; }
-.preview { position: relative; }
-.preview img { width: 100%; height: 170px; object-fit: cover; border-radius: 10px; display: block; }
-.preview button { position: absolute; top: 8px; right: 8px; border: 0; border-radius: 50%; width: 32px; height: 32px; background: var(--surface); cursor: pointer; font-size: 16px; }
-
-.scan-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-.pro { font-size: 11px; font-weight: 800; letter-spacing: .06em; background: var(--accent); color: var(--accent-ink); border-radius: 5px; padding: 1px 6px; }
-.found { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-.found .chip { font-family: var(--mono); font-weight: 700; letter-spacing: .06em; }
-.plan-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--accent); }
-.primary { width: 100%; border: 0; background: var(--accent); color: var(--accent-ink); border-radius: 14px; padding: 16px; font-weight: 700; font-size: 16px; cursor: pointer; }
-.primary:disabled { opacity: .5; cursor: default; }
-.note { font-size: 13px; color: var(--muted); margin: 0; }
-.err { color: var(--crit); font-size: 14px; margin: 0; }
-
-.thinking { min-height: 60vh; display: grid; place-items: center; text-align: center; gap: 16px; }
-.gauge { width: 120px; height: 66px; }
-.gauge .needle { transform-origin: 60px 60px; animation: sweep 1.6s ease-in-out infinite alternate; }
-@keyframes sweep { from { transform: rotate(-70deg); } to { transform: rotate(70deg); } }
-@media (prefers-reduced-motion: reduce) { .gauge .needle { animation: none; } }
-
-.verdict h2 { font-size: 20px; font-weight: 700; line-height: 1.35; }
-.safe { display: grid; grid-template-columns: 26px 1fr; gap: 10px; border-radius: var(--r); padding: 14px; margin-top: 16px; background: var(--sunken); border-left: 6px solid var(--c); }
-.safe b { color: var(--c); }
-.sev { display: inline-flex; gap: 6px; align-items: center; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--c); margin-bottom: 8px; }
-.h3 { font-family: var(--display); font-size: 18px; font-weight: 700; margin: 24px 0 8px; }
-.cause { display: flex; flex-direction: column; gap: 5px; padding-block: 10px; border-bottom: 1px solid var(--line); }
-.cause:last-child { border-bottom: 0; }
-.cause .top { display: flex; justify-content: space-between; gap: 12px; font-weight: 600; }
-.cause .pct { font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--accent); }
-.bar { height: 6px; background: var(--sunken); border-radius: 3px; overflow: hidden; }
-.bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
-.cause p { margin: 0; color: var(--muted); font-size: 14px; }
-.cost { font-family: var(--display); font-size: 32px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
-.cost small { font-size: 16px; color: var(--muted); font-weight: 600; margin-right: 4px; }
-ul.list { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
-.cx-code { font-family: var(--mono); font-size: 24px; font-weight: 700; letter-spacing: .06em; line-height: 1.1; margin-bottom: 6px; }
-.cx-code span { color: var(--accent); }
-.cx-row { display: grid; grid-template-columns: 110px 1fr; gap: 10px; padding-block: 8px; border-bottom: 1px solid var(--line); font-size: 14px; }
-.cx-row .k { color: var(--muted); }
-.cx-row .v { min-width: 0; overflow-wrap: anywhere; }
-.cx-ftb { background: var(--accent-soft); border-radius: 10px; padding: 10px 12px; margin-top: 12px; font-size: 14px; }
-.cx-ftb b { font-family: var(--mono); color: var(--accent); }
-.cx-ftb p { margin: 4px 0 0; }
-.cx-what { margin: 12px 0 0; }
-.cx-look { margin-top: 12px; }
-.cx-look .label { margin-bottom: 6px; }
-.unsure { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; background: var(--sunken); color: var(--warn); border-radius: 5px; padding: 2px 7px; margin-left: 8px; vertical-align: middle; }
-.disc { margin-top: 28px; font-size: 12px; color: var(--muted); }
-
-.pw { text-align: center; }
-.pw h2 { font-size: 30px; font-weight: 800; margin-top: 10px; }
-.plan { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: var(--r); padding: 16px; cursor: pointer; }
-.plan[aria-pressed="true"] { border: 2px solid var(--accent); padding: 15px; }
-.plan .n { flex: 1; font-weight: 600; }
-.plan .p { font-family: var(--mono); font-weight: 700; }
-.plan .save { font-size: 12px; color: var(--accent); font-weight: 700; display: block; }
-.soon { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-.pw-list { text-align: left; margin: 24px 0; }
-.link { border: 0; background: none; color: var(--muted); cursor: pointer; text-decoration: underline; padding: 8px; font-size: inherit; }
-a { color: inherit; }
-.banner { background: var(--accent-soft); border-radius: var(--r); padding: 12px 14px; font-size: 14px; margin-bottom: 18px; }
-.banner.demo { background: var(--sunken); }
-.ok-box { background: var(--sunken); border-radius: var(--r); padding: 16px; text-align: left; }
-.foot { margin-top: 36px; font-size: 12px; color: var(--muted); text-align: center; }
-.install { display: grid; grid-template-columns: 44px 1fr auto; gap: 12px; align-items: center; margin-bottom: 18px; border-color: var(--accent); }
-.install img { width: 44px; height: 44px; border-radius: 10px; display: block; }
-.install b { display: block; }
-.install .note { margin: 2px 0 0; }
-.install .x { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 18px; padding: 4px 6px; align-self: start; }
-.install .primary { grid-column: 1 / -1; padding: 12px; font-size: 16px; }
-.install ol { grid-column: 1 / -1; margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
-.install ol svg { vertical-align: -3px; color: var(--accent); }
-.toast { position: fixed; left: 50%; top: calc(14px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; z-index: 10; max-width: calc(100% - 32px); text-align: center; }
-/* live research: source tiers and links */
-.tier { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .04em; background: var(--sunken); color: var(--muted); border-radius: 5px; padding: 2px 7px; vertical-align: middle; }
-.tier.off { color: var(--ok); }
-.src { display: block; font-size: 13px; color: var(--muted); margin-top: 4px; overflow-wrap: anywhere; }
-.src a { color: var(--accent); }
-.srcs { display: flex; flex-direction: column; gap: 8px; }
-.srcs .tier { margin-bottom: 4px; }
-.searching { display: flex; align-items: center; gap: 14px; }
-.searching .gauge { width: 64px; flex: none; }
-.notfound { border-left: 4px solid var(--warn); }
-</style>
-</head>
-<body>
-<div class="app" id="app"><noscript>EngineCheckLight needs JavaScript.</noscript></div>
-<div id="toast" class="toast" role="status" hidden></div>
-
-<script>
 "use strict";
 const T = {
   en: {
@@ -218,7 +16,7 @@ const T = {
     causes: "Most likely causes", cost: "Fair repair price", checks: "Checks you can do", questions: "Answer these for a better result",
     freeLeft: (n, l) => `${n} of ${l} free checks left today`, freeOut: "You've used today's free checks. Come back tomorrow, or join the Pro waitlist for unlimited checks.", proOn: "Pro · unlimited", upgrade: "See Pro",
     scan: "Scan code from photo", scanHint: "Screenshot of a scanner app, or a photo of the dash or scan tool screen.", scanning: "Reading the code…", scanFound: "Codes found. Tap one to use it:", scanNone: "No error code found in that photo. Try a sharper, closer shot.", proOnly: "Reading codes from a photo is part of Pro.", scanGot: c => `Found ${c}.`,
-    pwTitle: "EngineCheckLight Pro", pwSub: "Unlimited diagnoses for every car you own.",
+    pwTitle: "ECLight Pro", pwSub: "Unlimited diagnoses for every car you own.",
     pw1: "Unlimited checks every day", pw2: "Read error codes from a screenshot or photo", pw3: "Fair-price check on any repair quote", pw4: "History for up to 5 cars",
     monthly: "Monthly", yearly: "Yearly", save: "Save 48%", planned: "Planned price",
     pwSoon: "Pro is coming soon. Leave your email and we'll tell you first, with a launch discount.", email: "Email", join: "Join the waitlist", joined: "You're on the list. We'll email you when Pro launches.",
@@ -228,7 +26,10 @@ const T = {
     signedAs: e => `Signed in as ${e}`, signOut: "Sign out", loginOk: "You're signed in.", loginBad: "That sign-in link has expired or was already used. Ask for a new one.", loginOff: "Sign-in isn't available yet.",
     badEmail: "Enter a valid email address.", tooMany: "Too many tries. Try again later.",
     privacy: "Privacy", disclaimerFoot: "AI estimate, not a replacement for a mechanic.",
-    installT: "Install EngineCheckLight", installS: "Add it to your home screen. It opens like an app, no app store needed.", installBtn: "Install the app", installLink: "Install app", close: "Close",
+    svc: "AI diagnosis", navServices: "Services", navPrices: "Prices", navLights: "Indicators", navFaq: "FAQ", theme: "Change theme", menu: "Menu",
+    callT: "Want a technician to check it on the spot?", callS: "ECLight comes to you anywhere in Tbilisi, 24/7. Diagnostics 100 ₾, call-out 50 ₾.",
+    callBtn: "Call 596 518 518", waBtn: "WhatsApp", waMsg: "Hello, I need diagnostics at my location.", waCode: "Code",
+    installT: "Install ECLight", installS: "Add it to your home screen. It opens like an app, no app store needed.", installBtn: "Install the app", installLink: "Install app", close: "Close",
     iosSteps: ["Tap the Share button {share} at the bottom (or top) of Safari", "Scroll down and choose “Add to Home Screen”", "Tap “Add”. The icon appears on your home screen."], installed: "App installed. Find it on your home screen.",
     errors: { quota: "You've used today's free checks.", failed: "The diagnosis didn't work this time. No credit was used. Try again.", scan_failed: "Couldn't read that photo. Try again.", network: "No connection. Check your internet and try again.", photoBad: "That photo could not be read. Try a JPEG or PNG." },
     sys: { P: "Powertrain", C: "Chassis", B: "Body", U: "Network" }, generic: "generic", maker: "maker-specific", fault: "fault", ftbUnknown: "failure type",
@@ -252,7 +53,7 @@ const T = {
     causes: "სავარაუდო მიზეზები", cost: "შეკეთების სამართლიანი ფასი", checks: "რისი შემოწმება შეგიძლია", questions: "უპასუხე უკეთესი შედეგისთვის",
     freeLeft: (n, l) => `დღეს დარჩა ${n} უფასო შემოწმება ${l}-დან`, freeOut: "დღევანდელი უფასო შემოწმებები გამოიყენე. დაბრუნდი ხვალ, ან ჩაეწერე Pro-ს მოლოდინის სიაში ულიმიტო შემოწმებისთვის.", proOn: "Pro · ულიმიტო", upgrade: "Pro-ს ნახვა",
     scan: "კოდის წაკითხვა ფოტოდან", scanHint: "სკანერის აპის სქრინშოტი, ან დაფის თუ სკანერის ეკრანის ფოტო.", scanning: "ვკითხულობ კოდს…", scanFound: "ნაპოვნი კოდები. აირჩიე ერთი:", scanNone: "ფოტოზე შეცდომის კოდი ვერ ვიპოვე. სცადე უფრო მკვეთრი და ახლო კადრი.", proOnly: "კოდის წაკითხვა ფოტოდან Pro პაკეტშია.", scanGot: c => `ნაპოვნია ${c}.`,
-    pwTitle: "EngineCheckLight Pro", pwSub: "ულიმიტო დიაგნოსტიკა ყველა შენი მანქანისთვის.",
+    pwTitle: "ECLight Pro", pwSub: "ულიმიტო დიაგნოსტიკა ყველა შენი მანქანისთვის.",
     pw1: "ულიმიტო შემოწმება ყოველდღე", pw2: "შეცდომის კოდის წაკითხვა სქრინშოტიდან ან ფოტოდან", pw3: "ხელოსნის ფასის შემოწმება", pw4: "ისტორია 5-მდე მანქანისთვის",
     monthly: "თვიური", yearly: "წლიური", save: "დაზოგე 48%", planned: "დაგეგმილი ფასი",
     pwSoon: "Pro მალე გაეშვება. დატოვე ელფოსტა და პირველს შეგატყობინებთ, გაშვების ფასდაკლებით.", email: "ელფოსტა", join: "მოლოდინის სიაში ჩაწერა", joined: "სიაში ხარ. Pro-ს გაშვებისას მოგწერთ.",
@@ -262,7 +63,10 @@ const T = {
     signedAs: e => `შესული ხარ როგორც ${e}`, signOut: "გასვლა", loginOk: "შესული ხარ.", loginBad: "შესვლის ბმული ვადაგასულია ან უკვე გამოყენებულია. მოითხოვე ახალი.", loginOff: "შესვლა ჯერ მიუწვდომელია.",
     badEmail: "შეიყვანე სწორი ელფოსტა.", tooMany: "ძალიან ბევრი მცდელობა. სცადე მოგვიანებით.",
     privacy: "კონფიდენციალურობა", disclaimerFoot: "AI-ის შეფასება, ხელოსანს არ ცვლის.",
-    installT: "დააყენე EngineCheckLight", installS: "დაამატე ტელეფონის მთავარ ეკრანზე. გაიხსნება როგორც აპი, მაღაზიიდან გადმოწერა არ სჭირდება.", installBtn: "აპის დაყენება", installLink: "აპად დაყენება", close: "დახურვა",
+    svc: "AI დიაგნოსტიკა", navServices: "სერვისები", navPrices: "ფასები", navLights: "ინდიკატორები", navFaq: "კითხვები", theme: "თემის შეცვლა", menu: "მენიუ",
+    callT: "გინდათ, ხელოსანი ადგილზე მოვიდეს?", callS: "ECLight მოვა მთელ თბილისში, 24 საათი. დიაგნოსტიკა 100 ₾, გამოძახება 50 ₾.",
+    callBtn: "დარეკვა 596 518 518", waBtn: "WhatsApp", waMsg: "გამარჯობა, მჭირდება დიაგნოსტიკა ადგილზე მოსვლით.", waCode: "კოდი",
+    installT: "დააყენე ECLight", installS: "დაამატე ტელეფონის მთავარ ეკრანზე. გაიხსნება როგორც აპი, მაღაზიიდან გადმოწერა არ სჭირდება.", installBtn: "აპის დაყენება", installLink: "აპად დაყენება", close: "დახურვა",
     iosSteps: ["დააჭირე Share ღილაკს {share} Safari-ის ქვემოთ (ან ზემოთ)", "ჩამოსქროლე და აირჩიე „Add to Home Screen“ (მთავარ ეკრანზე დამატება)", "დააჭირე „Add“ (დამატება). აიკონი გამოჩნდება მთავარ ეკრანზე."], installed: "აპი დაყენდა. იპოვი მთავარ ეკრანზე.",
     errors: { quota: "დღევანდელი უფასო შემოწმებები გამოიყენე.", failed: "დიაგნოსტიკა ამჯერად ვერ მოხერხდა. კრედიტი არ დაგეხარჯა. სცადე თავიდან.", scan_failed: "ფოტო ვერ წავიკითხე. სცადე თავიდან.", network: "კავშირი არ არის. შეამოწმე ინტერნეტი და სცადე თავიდან.", photoBad: "ფოტო ვერ წავიკითხე. სცადე JPEG ან PNG." },
     sys: { P: "ძრავი/ტრანსმისია", C: "შასი", B: "ძარა", U: "ქსელი" }, generic: "ზოგადი", maker: "მწარმოებლის", fault: "ხარვეზი", ftbUnknown: "ხარვეზის ტიპი",
@@ -595,7 +399,7 @@ function installBanner() {
     ? `<ol>${t("iosSteps").map(x => `<li>${esc(x).replace("{share}", icons.share)}</li>`).join("")}</ol>`
     : `<button class="primary" data-act="install">${t("installBtn")}</button>`;
   return `<div class="panel install" role="region" aria-label="${t("installT")}">
-    <img src="/icons/icon-192.png" alt="">
+    <img src="/ai/icons/icon-192.png" alt="">
     <div><b>${t("installT")}</b><p class="note">${t("installS")}</p></div>
     <button class="x" data-act="installhide" aria-label="${t("close")}">✕</button>
     ${steps}</div>`;
@@ -607,14 +411,14 @@ function topbar(showBack) {
   const acct = S.me.features.login || u
     ? `<button class="acct${u ? " on" : ""}" data-go="account" aria-label="${u ? esc(t("signedAs")(u.email)) : t("signIn")}">${u ? esc(u.email[0].toUpperCase()) : icons.user}</button>` : "";
   return `<div class="topbar">
-    ${showBack ? `<button class="back" data-go="home">← ${t("back")}</button>` : `<div class="brand"><div class="lamp">${icons.engine}</div><h1 class="wordmark">Engine<span>CheckLight</span></h1></div>`}
+    ${showBack ? `<button class="back" data-go="home">← ${t("back")}</button>` : `<div class="brand"><div class="lamp">${icons.engine}</div><h1 class="wordmark">${t("svc")}</h1></div>`}
     <div class="tools"><div class="seg" role="group" aria-label="Language">
       <button data-lang="en" aria-pressed="${S.lang === "en"}">EN</button>
       <button data-lang="ka" aria-pressed="${S.lang === "ka"}">ქა</button>
     </div>${creditPill()}${acct}</div></div>`;
 }
 const demoBanner = () => S.me.features.live ? "" : `<div class="banner demo">${t("demo")}</div>`;
-const footer = () => `<p class="foot">${t("disclaimerFoot")} · <a href="/privacy.html${S.lang === "ka" ? "#ka" : ""}">${t("privacy")}</a>${canInstall() ? ` · <button class="link" data-act="install" style="padding:0;font-size:inherit">${t("installLink")}</button>` : ""}</p>`;
+const footer = () => `<p class="foot">${t("disclaimerFoot")} · <a href="/ai/privacy.html${S.lang === "ka" ? "#ka" : ""}">${t("privacy")}</a>${canInstall() ? ` · <button class="link" data-act="install" style="padding:0;font-size:inherit">${t("installLink")}</button>` : ""}</p>`;
 
 function viewHome() {
   const list = S.history;
@@ -771,7 +575,16 @@ function viewResearch() {
   ${codeBreakdown(b.code)}
   ${body}
   ${recallsBlock(b.nhtsa)}
+  ${callUs()}
   <p class="disc">${esc(creditLine())}<br>${t("disclaimerFoot")}</p>${footer()}`;
+}
+
+function callUs() {
+  const code = S.current?.req?.code || S.current?.dc?.c || "";
+  const msg = t("waMsg") + (code ? `\n${t("waCode")}: ${code}` : "");
+  return `<div class="panel callus"><h3>${t("callT")}</h3><p>${t("callS")}</p><div class="acts">
+    <a class="tel2" href="tel:+995596518518">${t("callBtn")}</a>
+    <a class="wa" href="https://wa.me/995596518518?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${t("waBtn")}</a></div></div>`;
 }
 
 function viewResult() {
@@ -792,6 +605,7 @@ function viewResult() {
   ${rc && rc.low != null ? `<div class="h3">${t("cost")}</div><div class="cost"><small>${esc(rc.currency || "USD")}</small>${Math.round(rc.low)}–${Math.round(rc.high)}</div><p class="note">${esc(rc.note)}</p>` : ""}
   ${d.diy_checks?.length ? `<div class="h3">${t("checks")}</div><ul class="list">${d.diy_checks.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
   ${d.questions?.length ? `<div class="h3">${t("questions")}</div><ul class="list">${d.questions.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+  ${callUs()}
   <p class="disc">${esc(creditLine())}<br>${esc(d.disclaimer)}</p>${footer()}`;
 }
 
@@ -834,8 +648,18 @@ function viewAccount() {
 }
 
 const app = document.getElementById("app");
+const SITE_HOME = { ka: "/", en: "/en", ru: "/ru" };
+function siteChrome() {
+  const home = SITE_HOME[LS.get("rg-site", "")] || SITE_HOME[S.lang] || "/";
+  document.getElementById("siteHome").href = home;
+  document.getElementById("nav").innerHTML = [["services", "navServices"], ["prices", "navPrices"], ["lights", "navLights"], ["faq", "navFaq"]]
+    .map(([id, k]) => `<a href="${home}#${id}">${t(k)}</a>`).join("") + `<a href="/ai" aria-current="page">${t("svc")}</a>`;
+  document.getElementById("theme").setAttribute("aria-label", t("theme"));
+  document.getElementById("menu").setAttribute("aria-label", t("menu"));
+}
 function render(keepScroll) {
   document.documentElement.lang = S.lang;
+  siteChrome();
   app.innerHTML = { home: viewHome, new: viewNew, thinking: viewThinking, result: viewResult, credits: viewCredits, account: viewAccount }[S.view]();
   if (!keepScroll) window.scrollTo(0, 0);
 }
@@ -1011,7 +835,7 @@ async function joinWaitlist(email) {
 app.addEventListener("click", async e => {
   const el = e.target.closest("button, [data-go]");
   if (!el || (el.type === "submit" && el.form)) return;
-  if (el.dataset.lang) { S.lang = el.dataset.lang; LS.set("ecl-lang", S.lang); render(true); return; }
+  if (el.dataset.lang) { S.lang = el.dataset.lang; LS.set("ecl-lang", S.lang); LS.set("rg-site", S.lang); render(true); return; }
   if (el.dataset.go) {
     go(el.dataset.go); return;
   }
@@ -1060,16 +884,26 @@ app.addEventListener("change", e => {
 (async () => {
   const p = new URLSearchParams(location.search);
   const login = p.get("login");
-  if (login) history.replaceState(null, "", location.pathname);
+  const lang = p.get("lang");
+  if (lang && SITE_HOME[lang]) { LS.set("rg-site", lang); S.lang = lang === "ka" ? "ka" : "en"; LS.set("ecl-lang", S.lang); }
+  const qCode = (p.get("code") || "").trim().toUpperCase().slice(0, 10), qText = (p.get("text") || "").trim().slice(0, 1000);
+  if (qCode || qText) S.form = { ...S.form, code: qCode, text: qText };
+  if (login || lang || p.has("code") || p.has("text")) history.replaceState(null, "", location.pathname);
   await loadMe();
   S.loading = false;
   render();
+  if (qCode || qText) { S.view = "new"; render(); diagnose(); }
   if (login === "ok" && S.me.user) toast(t("loginOk"));
   if (login === "expired") { S.view = "account"; render(); toast(t("loginBad")); }
 })();
 
+document.getElementById("menu").onclick = () => document.getElementById("menu").setAttribute("aria-expanded", document.getElementById("nav").classList.toggle("open"));
+document.getElementById("nav").onclick = () => { document.getElementById("nav").classList.remove("open"); document.getElementById("menu").setAttribute("aria-expanded", false); };
+document.getElementById("theme").onclick = () => {
+  const root = document.documentElement;
+  root.dataset.mode = root.dataset.mode === "dark" ? "light" : "dark";
+  try { localStorage.setItem("rg-mode", root.dataset.mode); } catch (_) {}
+};
+
 // localhost too, so the install button can be tested with npm run dev.
-if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("/sw.js").catch(() => {});
-</script>
-</body>
-</html>
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("/ai/sw.js", { scope: "/ai" }).catch(() => {});

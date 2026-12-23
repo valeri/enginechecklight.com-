@@ -1,16 +1,19 @@
-# EngineCheckLight — enginechecklight.com
+# ECLight (Next.js)
 
-AI car diagnosis web app. Static front end in `public/`, API in one Netlify Function (`netlify/functions/api.mjs` → `src/app.js`), data in Netlify Blobs.
+One Next.js project (App Router):
+- **ECLight site**: mobile car diagnostics in Tbilisi, Georgian at `/`, English at `/en`, Russian at `/ru`, plus service pages (`/kompiuteruli-diagnostika`, `/en/car-wont-start`, ...). Page markup and head data: `content/site-pages.json`; routes: `app/(ka)`, `app/(en)`, `app/(ru)` (one root layout per language, so `<html lang>` is right); helpers: `lib/site.js`; styles and script: `public/site.css`, `public/site.js`.
+- **AI diagnosis service** (ECLight) at `/ai`: `app/(ai)/ai/page.js` with the app in `public/ai/app.js` and `public/ai/app.css`. The home page has an "AI diagnosis" form that opens `/ai?code=...&text=...&lang=...` and runs the check. Results offer to call or WhatsApp an ECLight technician.
+- **API** `/api/*`: `app/api/[...path]/route.js` → `src/app.js` (same code the tests cover). Storage: Netlify Blobs in production, in memory locally (`lib/api-deps.js`; `STORE=memory|blobs` overrides). Extended research runs in the Netlify background function `netlify/functions/research-background.mjs`.
+- Old `.html` URLs redirect permanently to the new ones (`next.config.mjs`), which also sets the response headers.
 
 ## Run locally
     npm install
     npm run dev        # http://localhost:8888, demo mode, sign-in link shown on screen
     npm test
+    npm run build && STORE=memory npm start   # production build locally
 
 ## Deploy (Netlify site: fancy-choux-7c5271)
-Functions do not deploy by drag-and-drop. Use one of:
-- Git: push this folder to GitHub, then Netlify → Site configuration → Build & deploy → Link repository. No build command, publish `public`.
-- CLI: `npx netlify-cli login` then `npx netlify-cli deploy --prod --site fancy-choux-7c5271`.
+Netlify detects Next.js (`netlify.toml`: build `npm run build`, publish `.next`). Link the Git repository or run `npx netlify-cli deploy --build --prod --site fancy-choux-7c5271`.
 
 ## Environment variables (Netlify → Site configuration → Environment variables)
 | Name | Value | Needed for |
@@ -19,7 +22,7 @@ Functions do not deploy by drag-and-drop. Use one of:
 | ANTHROPIC_API_KEY | from console.anthropic.com | live AI (without it: demo mode) |
 | ANTHROPIC_MODEL | optional, default claude-sonnet-5-5 | model for live code research |
 | RESEND_API_KEY | from resend.com | sign-in emails (without it: sign-in hidden) |
-| EMAIL_FROM | EngineCheckLight <login@enginechecklight.com> | sender (domain verified in Resend) |
+| EMAIL_FROM | ECLight <login@enginechecklight.com> | sender (domain verified in Resend) |
 | PRO_EMAILS | comma-separated emails | testers: search without spending credits |
 | FREE_CREDITS | 3 | sign-up gift per new account (max 2 gifts per IP per day) |
 | DAILY_SPEND_LIMIT_USD | 20 | our AI spend cap per day; paid searches pause past it |

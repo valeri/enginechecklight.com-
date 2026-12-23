@@ -145,7 +145,7 @@ export async function handle(req, deps) {
       const login = t ? await store.get(key) : null;
       if (!login || login.exp < now) {
         if (login) await store.del(key);
-        return new Response(null, { status: 302, headers: { location: '/?login=expired' } });
+        return new Response(null, { status: 302, headers: { location: '/ai?login=expired' } });
       }
       await store.del(key); // single use
       const userId = sha(login.email).slice(0, 32);
@@ -160,7 +160,7 @@ export async function handle(req, deps) {
       }
       const sessionToken = token();
       await store.set(`session:${sha(sessionToken)}`, { userId, exp: now + SESSION_TTL_MS });
-      const res = new Response(null, { status: 302, headers: { location: '/?login=ok' } });
+      const res = new Response(null, { status: 302, headers: { location: '/ai?login=ok' } });
       res.headers.append('set-cookie', cookie('ecl_sess', sessionToken, SESSION_TTL_MS / 1000));
       return res;
     }

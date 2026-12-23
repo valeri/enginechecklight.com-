@@ -1,4 +1,4 @@
-You are working in my repo for EngineCheckLight (enginechecklight.com), an AI car-diagnostics app deployed on Netlify. Reply to me in Georgian.
+You are working in my repo for ECLight (enginechecklight.com), an AI car-diagnostics app deployed on Netlify. Reply to me in Georgian.
 
 GOAL
 Wire real web-search diagnosis into the app. The backend is already written and unit-tested; the files are in `_incoming/`. Your job is to integrate them into this codebase, connect the UI and my credits system, and verify it with real calls locally.
