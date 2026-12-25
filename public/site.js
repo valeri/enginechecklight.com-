@@ -101,9 +101,6 @@ lamps.forEach((b, i) => {
   };
 });
 
-// Pause the hero scene while it is off screen
-const scene = document.querySelector('.scene');
-if (scene && window.IntersectionObserver) new IntersectionObserver(([e]) => scene.classList.toggle('still', !e.isIntersecting)).observe(scene);
 
 if ($('form')) {
   // Booking message
@@ -139,4 +136,79 @@ if ($('form')) {
       note('მდებარეობა დაემატა');
     }, fail, { enableHighAccuracy: true, timeout: 10000 });
   };
+}
+
+// Hero garage: dots, chips and arrows pick a sensor; the callout, tiles and pills follow; cycles on its own until touched
+{
+  const room = document.getElementById('sensors'), dataEl = document.getElementById('xr-data');
+  if (room && dataEl) {
+    const D = JSON.parse(dataEl.textContent), ids = Object.keys(D), lang = room.dataset.lang;
+    const call = room.querySelector('.xr-call'), path = room.querySelector('.xr-line path'), num = room.querySelector('.xr-num');
+    const btns = [...room.querySelectorAll('[data-s]')];
+    const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const pad = n => String(n).padStart(2, '0');
+    let cur = ids[0], timer = null, touched = false;
+    // The callout sits up and toward the middle of the car, joined to the dot by a curved line
+    const place = s => {
+      const cx = Math.min(88, Math.max(10, s.x + (s.x < 50 ? -13 : 13))), cy = Math.max(9, s.y - 12);
+      call.style.setProperty('--cx', cx + '%'); call.style.setProperty('--cy', cy + '%');
+      path.setAttribute('d', `M${s.x} ${s.y}Q${s.x} ${cy} ${cx} ${cy}`);
+    };
+    const pick = id => {
+      cur = id;
+      const s = D[id];
+      btns.forEach(b => b.setAttribute('aria-pressed', b.dataset.s === id));
+      room.querySelectorAll('[data-f]').forEach(el => {
+        const k = el.dataset.f;
+        if (k === 'a') el.href = s.a;
+        else if (k === 'c') el.innerHTML = s.c.length ? s.c.map(c => `<a href="/ai?code=${c}&amp;lang=${lang}">${c}</a>`).join('') : esc(room.dataset.nocode);
+        else el.textContent = s[k];
+      });
+      call.querySelector('b').textContent = s.n;
+      call.querySelector('span').textContent = s.w;
+      num.textContent = pad(ids.indexOf(id) + 1) + ' / ' + pad(ids.length);
+      place(s);
+    };
+    const stop = () => { touched = true; clearInterval(timer); timer = null; };
+    place(D[cur]);
+    btns.forEach(b => b.addEventListener('click', () => { stop(); pick(b.dataset.s); }));
+    room.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => {
+      stop(); pick(ids[(ids.indexOf(cur) + Number(b.dataset.step) + ids.length) % ids.length]);
+    }));
+    room.addEventListener('focusin', stop);
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+      new IntersectionObserver(([e]) => {
+        if (e.isIntersecting && !touched && !timer) timer = setInterval(() => pick(ids[(ids.indexOf(cur) + 1) % ids.length]), 4500);
+        else if (!e.isIntersecting) { clearInterval(timer); timer = null; }
+      }, { threshold: .4 }).observe(room);
+    }
+  }
+}
+
+// Hero 3D sway: the studio drifts gently and leans toward the mouse; off on small screens and with reduced motion
+{
+  const room = document.querySelector('.xr-room'), scene = room?.querySelector('.xr-scene'), plate = room?.querySelector('.xr-plate');
+  if (scene && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let px = null, cx = 0, cy = 0, raf = 0, vis = true;
+    room.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse') return;
+      const r = room.getBoundingClientRect();
+      px = [(e.clientX - r.left) / r.width - .5, (e.clientY - r.top) / r.height - .5];
+    });
+    room.addEventListener('pointerleave', () => { px = null; });
+    const loop = t => {
+      raf = 0;
+      if (!vis) return;
+      if (innerWidth > 1280) {
+        const tx = px ? px[0] * 5 : Math.sin(t / 2600) * 2, ty = px ? -px[1] * 3.5 : Math.sin(t / 3400) * 1.3;
+        cx += (tx - cx) * .05; cy += (ty - cy) * .05;
+        scene.style.transform = `rotateX(${cy.toFixed(3)}deg) rotateY(${cx.toFixed(3)}deg)`;
+        // the garage moves less than the cards in front of it, which reads as depth
+        if (plate) plate.style.transform = `rotateX(${(cy * .5).toFixed(3)}deg) rotateY(${(cx * .5).toFixed(3)}deg) scale(1.03)`;
+      }
+      raf = requestAnimationFrame(loop);
+    };
+    if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { vis = e.isIntersecting; if (vis && !raf) raf = requestAnimationFrame(loop); }).observe(room);
+    else raf = requestAnimationFrame(loop);
+  }
 }
